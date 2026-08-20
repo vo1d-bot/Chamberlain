@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chamberlain</title>
+
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body class="min-h-screen bg-background text-foreground">
+    <header>
+      <nav
+        class="top-nav fixed z-50 top-0 right-0 left-0 m-2 h-16 flex items-center shadow-md rounded-lg bg-background outline outline-foreground/10"
+        aria-label="top navigation panel"
+      >
+        <ul class="opacity-0 menu-options w-full px-4 flex justify-between">
+          <li>
+            <button
+              type="button"
+              aria-label="open and close side panel"
+              aria-expanded="false"
+              aria-controls="side-panel"
+            >
+              Menu
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              aria-label="search task or column"
+              aria-expanded="false"
+            >
+              Search
+            </button>
+          </li>
+
+          <li>
+            <button type="button" aria-label="switch to dark or light mode">
+              Theme
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <nav
+        class="side-panel hidden fixed z-50 left-0 top-18.5 w-20 h-2/4 ml-2 shadow-md rounded-lg bg-background outline outline-foreground/10 sm:block"
+        id="side-panel"
+        aria-label="side navigation bar"
+        aria-expanded="false"
+      >
+        <ul class="opacity-0 menu-options flex flex-col gap-4 pt-4 text-center">
+          <li>
+            <button type="button" aria-label="Create column">Create</button>
+          </li>
+          <li>
+            <button type="button" aria-label="something">Edit</button>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main
+      class="kanban-board min-h-screen pt-24 pb-12 flex flex-col gap-4 justify-start overflow-x-auto scrollbar-thin bg-background sm:pl-26 sm:pr-12 sm:items-start items-center sm:flex-row"
+    >
+      <!-- Column Options Menu -->
+      <div
+        id="col-options-popover"
+        popover
+        class="w-36 rounded-lg outline outline-foreground/15 bg-background shadow-lg p-1"
+      >
+        <ul class="options flex flex-col gap-1 text-sm">
+          <li>
+            <button
+              type="button"
+              data-action="rename-col"
+              class="w-full text-left px-3 py-1.5 rounded hover:bg-foreground/5"
+            >
+              Rename List
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-action="delete-col"
+              class="w-full text-left px-3 py-1.5 rounded text-red hover:bg-foreground/5"
+            >
+              Delete List
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Task Options Menu -->
+      <div
+        id="task-options-popover"
+        popover
+        class="w-36 rounded-lg outline outline-foreground/15 bg-background shadow-lg p-1"
+      >
+        <ul class="options flex flex-col gap-1 text-sm">
+          <li>
+            <button
+              type="button"
+              data-action="edit-task"
+              class="w-full text-left px-3 py-1.5 rounded hover:bg-foreground/5"
+            >
+              Edit Task
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-action="delete-task"
+              class="w-full text-left px-3 py-1.5 rounded text-red hover:bg-foreground/5"
+            >
+              Delete Task
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- kanban column container -->
+      <div
+        class="kb-col-container flex flex-col gap-4 justify-start items-center sm:items-start sm:flex-row"
+      ></div>
+
+      <!-- column title input field normally hidden -->
+      <div
+        data-state="hidden"
+        class="inp-column hidden min-w-2xs w-[90vw] max-w-sm h-fit p-2 bg-background outline outline-foreground/25 shadow-xl rounded-lg"
+      >
+        <input
+          id="inp-col-title"
+          type="text"
+          value="Add a name"
+          class="col-title text-lg font-semibold h-10 w-full px-2 rounded-lg"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Enter column name"
+        />
+        <small class="title_error hidden font-semibold text-red"
+          >Title can not be empty.</small
+        >
+      </div>
+      <!-- add new column -->
+      <button
+        id="add-column-button"
+        class="column min-w-2xs w-[90vw] max-w-sm h-12 shadow-md rounded-lg bg-background outline outline-foreground/10 hover:cursor-pointer hover:bg-blue-faded"
+        type="button"
+        aria-label="add a new column"
+      >
+        Add column
+      </button>
+
+      <template id="kanban-column">
+        <div
+          class="kb-column shrink-0 min-w-2xs w-[90vw] max-w-sm h-fit rounded-lg bg-background outline outline-foreground/10"
+          data-uuid=""
+        >
+          <!-- column header -->
+          <header class="flex justify-between items-center gap-2 p-2">
+            <!-- column title name
+             .kb-col-title
+            -->
+            <input
+              type="text"
+              value="To-do"
+              class="kb-col-title text-lg font-semibold h-10 w-[70%] px-2 rounded-lg"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Column title"
+            />
+            <!-- column menu button
+              #col-utility-btn
+            -->
+            <button
+              type="button"
+              class="col-utility-btn shrink-0 h-8.5 w-8.5 rounded-full hover:cursor-pointer hover:bg-blue-faded"
+              aria-label="Column menu options"
+            >
+              <svg
+                class="h-6 mx-auto fill-foreground"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 -960 960 960"
+                aria-hidden="true"
+              >
+                <path
+                  d="M480.57-122Q451-122 430-142.88q-21-20.89-21-50.21 0-28.84 20.84-50.38Q450.67-265 479.93-265q30.07 0 50.57 21.5Q551-221.99 551-193q0 29-20.43 50t-50 21Zm0-287Q451-409 430-429.84q-21-20.83-21-50.09 0-30.07 20.84-50.57 20.83-20.5 50.09-20.5 30.07 0 50.57 20.43t20.5 50Q551-451 530.57-430t-50 21Zm0-286Q451-695 430-716.21q-21-21.22-21-51 0-29.79 20.84-50.62 20.83-20.84 50.09-20.84 30.07 0 50.57 20.93t20.5 50.72q0 29.78-20.43 50.9-20.43 21.12-50 21.12Z"
+                />
+              </svg>
+            </button>
+          </header>
+          <!-- add new task button 
+           #add-task-button
+           -->
+          <button
+            type="button"
+            class="group add-task-btn w-full flex items-center justify-start gap-2 px-2 my-4 hover:cursor-pointer hover:text-blue hover:bg-blue-faded/25"
+          >
+            <span
+              class="add-icon p-0.5 rounded-full bg-primary group-hover:bg-blue"
+              aria-hidden="true"
+              ><svg
+                class="h-6 w-6 fill-secondary group-hover:fill-blue-faded"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 -960 960 960"
+                aria-hidden="true"
+              >
+                <path
+                  d="M450-120v-330H120v-60h330v-330h60v330h330v60H510v330h-60Z"
+                /></svg></span
+            >Add a task
+          </button>
+          <!-- tasks container -->
+          <div class="kb-tasks-container rounded-lg flex flex-col gap-2 py-4">
+            <!-- empty task card -->
+
+            <!-- task card -->
+          </div>
+        </div>
+      </template>
+      <template id="empty-task">
+        <div
+          class="kb-empty-task flex flex-col items-center gap-4 py-8 rounded-lg"
+        >
+          <img
+            src="./src/assets/empty-tasks-light.svg"
+            alt=""
+            class="h-48 object-contain"
+          />
+          <h3 class="text-lg font-semibold">No tasks yet</h3>
+          <p class="text-base font-normal">Click "+ Add a task" to add tasks</p>
+        </div>
+      </template>
+      <template id="task-card">
+        <div
+          class="kb-task flex justify-between p-2 gap-4 items-center cursor-grab shadow-md rounded-lg"
+          draggable="true"
+          data-uuid=""
+        >
+          <input
+            type="checkbox"
+            name="task-status"
+            class="kb-task-status self-start shrink-0 h-6 w-6 mt-2 cursor-pointer"
+            aria-label="Task status"
+          />
+          <!-- task content -->
+          <div class="kb-task-content w-72 flex flex-col gap-2">
+            <textarea
+              name="kb-task-title"
+              class="task-title px-1 resize-none field-sizing-content overflow-y-auto"
+              placeholder="Title"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Task title"
+            ></textarea>
+            <textarea
+              name="kb-task-details"
+              class="task-details px-1 resize-none field-sizing-content overflow-y-auto"
+              placeholder="Details"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Task details"
+            ></textarea>
+          </div>
+          <!-- task utility button -->
+          <button
+            class="kb-task-btn self-start shrink-0 h-8 w-8 rounded-full hover:cursor-pointer hover:bg-blue-faded"
+            aria-label="Task options"
+          >
+            <svg
+              class="h-6 mx-auto fill-secondary"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 -960 960 960"
+              aria-hidden="true"
+            >
+              <path
+                d="M480.57-122Q451-122 430-142.88q-21-20.89-21-50.21 0-28.84 20.84-50.38Q450.67-265 479.93-265q30.07 0 50.57 21.5Q551-221.99 551-193q0 29-20.43 50t-50 21Zm0-287Q451-409 430-429.84q-21-20.83-21-50.09 0-30.07 20.84-50.57 20.83-20.5 50.09-20.5 30.07 0 50.57 20.43t20.5 50Q551-451 530.57-430t-50 21Zm0-286Q451-695 430-716.21q-21-21.22-21-51 0-29.79 20.84-50.62 20.83-20.84 50.09-20.84 30.07 0 50.57 20.93t20.5 50.72q0 29.78-20.43 50.9-20.43 21.12-50 21.12Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </template>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
