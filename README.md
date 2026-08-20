@@ -3,7 +3,7 @@
 A lightweight, modern, and responsive **Kanban Board Web Application** built with vanilla JavaScript, HTML5, CSS3, and Tailwind CSS v4. **Chamberlain** provides an intuitive drag-and-drop task management interface stored entirely in your browser's local storage.
 
 ---
-## 🔗Live Link - [Chamberlain](https://)
+## 🔗Live Link - [Chamberlain](https://chamberlain-jade.vercel.app/)
 
 ## ✨ Features
 
@@ -53,7 +53,7 @@ To view or build this project locally, ensure you have:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/chamberlain.git
+   git clone https://github.com/vo1d-bot/Chamberlain.git
    cd chamberlain
    ```
 
@@ -85,7 +85,7 @@ To view or build this project locally, ensure you have:
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome!  
-Feel free to check out the [issues page](https://github.com/your-username/chamberlain/issues) if you have suggestions or want to report bugs.
+Feel free to check out the [issues page](https://github.com/vo1d-bot/Chamberlain/issues) if you have suggestions or want to report bugs.
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
